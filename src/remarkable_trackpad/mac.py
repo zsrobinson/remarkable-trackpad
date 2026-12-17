@@ -39,6 +39,14 @@ def accessibility_trusted(prompt=False):
     return bool(AXIsProcessTrustedWithOptions({kAXTrustedCheckOptionPrompt: prompt}))
 
 
+def accessibility_trusted_now():
+    """Ask again in a fresh process: a running process keeps its first answer, so it
+    wouldn't notice the permission being turned on."""
+    import sys
+    code = "from remarkable_trackpad.mac import accessibility_trusted as t; raise SystemExit(0 if t() else 1)"
+    return subprocess.run([sys.executable, "-c", code]).returncode == 0
+
+
 def notify(message, title="reMarkable trackpad"):
     script = f"display notification {_quote(message)} with title {_quote(title)}"
     subprocess.Popen(["osascript", "-e", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

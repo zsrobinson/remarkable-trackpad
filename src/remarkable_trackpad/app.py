@@ -76,7 +76,7 @@ class App:
             log(f"{os.path.realpath(sys.executable)} isn't allowed to control the computer yet, so macOS will "
                 "ignore its input. Turn it on in System Settings > Privacy & Security > "
                 "Accessibility, then this picks it up within a few seconds.")
-            while not macos.accessibility_trusted():
+            while not macos.accessibility_trusted_now():
                 time.sleep(3)
             log("Accessibility permission granted")
 
