@@ -83,6 +83,24 @@ class Display:
         return self.bounds
 
 
+KEY_CONTROL = 59
+
+
+def control_chord(code, extra_flags=0):
+    """Press Control, tap a key, release Control, the way a keyboard does.
+
+    Releasing Control with its own key-up matters: otherwise macOS keeps the
+    modifiers on every event that follows, and each click becomes a Control-click,
+    which is a right-click.
+    """
+    ctrl = Q.kCGEventFlagMaskControl
+    for key, down, flags in ((KEY_CONTROL, True, ctrl), (code, True, ctrl | extra_flags),
+                             (code, False, ctrl | extra_flags), (KEY_CONTROL, False, 0)):
+        ev = Q.CGEventCreateKeyboardEvent(None, key, down)
+        Q.CGEventSetFlags(ev, flags)
+        _post(ev)
+
+
 def _post(ev):
     Q.CGEventPost(Q.kCGHIDEventTap, ev)
 
@@ -233,11 +251,7 @@ class Mac:
     @staticmethod
     def shortcut(name):
         """Press one of the Mission Control keyboard shortcuts (Control + arrow)."""
-        code = SHORTCUTS[name]
-        for down in (True, False):
-            ev = Q.CGEventCreateKeyboardEvent(None, code, down)
-            Q.CGEventSetFlags(ev, Q.kCGEventFlagMaskControl | ARROW_FLAGS)
-            _post(ev)
+        control_chord(SHORTCUTS[name], ARROW_FLAGS)
 
     # -- pen
     def pen_proximity(self, enter, eraser=False):
