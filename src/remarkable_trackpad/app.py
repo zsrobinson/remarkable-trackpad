@@ -1,6 +1,7 @@
 """The main loop: wait for the tablet, take over its pen and touchscreen, repeat."""
 
 import json
+import os
 import sys
 import time
 
@@ -72,7 +73,7 @@ class App:
 
     def run(self):
         if not macos.accessibility_trusted(prompt=True):
-            log(f"{sys.executable} isn't allowed to control the computer yet, so macOS will "
+            log(f"{os.path.realpath(sys.executable)} isn't allowed to control the computer yet, so macOS will "
                 "ignore its input. Turn it on in System Settings > Privacy & Security > "
                 "Accessibility, then this picks it up within a few seconds.")
             while not macos.accessibility_trusted():
