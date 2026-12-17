@@ -5,6 +5,7 @@ import os
 import plistlib
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from . import __version__
@@ -130,7 +131,11 @@ def install(run_args):
             "StandardErrorPath": str(LOG),
         }, f)
     _launchctl("bootout", f"{_domain()}/{LABEL}")
-    done = _launchctl("bootstrap", _domain(), str(PLIST))
+    for _ in range(20):   # bootout finishes in the background: wait for the old one to go
+        done = _launchctl("bootstrap", _domain(), str(PLIST))
+        if done.returncode == 0:
+            break
+        time.sleep(0.5)
     if done.returncode != 0:
         sys.exit(f"launchctl couldn't start the service: {done.stderr.strip()}")
     print(f"""Installed. It runs in the background from now on, and takes over the tablet
